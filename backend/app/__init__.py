@@ -1,0 +1,44 @@
+from config import Config
+from apiflask import APIFlask
+from app.extensions import db,jwt, bcrypt
+from flask_cors import CORS
+from flask_migrate import Migrate
+from app.seed.resourceSeed import seed_resources
+from app.seed.usersSeed import seed_users
+from config import config 
+import os
+
+def create_app():
+    app = APIFlask(__name__)
+    env = os.getenv("FLASK_ENV", "default")
+    app.config.from_object(config[env])
+    app.config["SECURITY_SCHEMES"] = {
+    "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+    }
+}
+
+    CORS(app)
+
+    db.init_app(app)
+    jwt.init_app(app)
+    bcrypt.init_app(app)
+    Migrate(app, db) 
+
+    register_blueprints(app)
+
+    with app.app_context():
+        db.create_all()
+        seed_users()
+        seed_resources()
+        
+    return app
+
+
+def register_blueprints(app):
+    from app.controllers.userController import bp as userBp
+    from app.controllers.resourceController import bp as resourceBp
+    app.register_blueprint(userBp)
+    app.register_blueprint(resourceBp)
