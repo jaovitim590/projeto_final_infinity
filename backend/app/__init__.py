@@ -20,7 +20,12 @@ def create_app():
     }
 }
 
-    CORS(app)
+    CORS(app, 
+     origins=["http://localhost:5173"],
+     supports_credentials=True,
+     allow_headers=["Content-Type", "Authorization"],
+     methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"]
+)
 
     db.init_app(app)
     jwt.init_app(app)
@@ -40,5 +45,7 @@ def create_app():
 def register_blueprints(app):
     from app.controllers.userController import bp as userBp
     from app.controllers.resourceController import bp as resourceBp
+    from app.controllers.adminController import bp as adminBp
     app.register_blueprint(userBp)
     app.register_blueprint(resourceBp)
+    app.register_blueprint(adminBp)

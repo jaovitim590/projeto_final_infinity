@@ -17,6 +17,7 @@ class ResourceUpdateSchema(Schema):
     name            = String(validate=Length(min=1, max=100))
     category        = String(validate=OneOf(VALID_CATEGORIES))
     status          = String(validate=OneOf(VALID_STATUSES))
+    serial_number   = String(validate=Length(max=100))
     location        = String(validate=Length(max=150))
     notes           = String()
     responsible_id  = Integer()

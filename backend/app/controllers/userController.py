@@ -38,4 +38,5 @@ def login(data):
 @bp.doc(security="BearerAuth")
 def me():
     user_id = get_jwt_identity()
-    return {"user_id": user_id}
+    user = UserService.get_by_id(int(user_id))
+    return {"id": user_id, "role": user.role.value, "username": user.username}

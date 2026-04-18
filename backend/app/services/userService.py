@@ -6,6 +6,13 @@ from flask_jwt_extended import create_access_token
 class UserService:
 
     @staticmethod
+    def get_by_id(user_id: int):
+        user = UserRepository.find_by_id(user_id)
+        if not user:
+            raise Exception("Usuário não encontrado")
+        return user
+
+    @staticmethod
     def register(username, email, password):
         username = username.strip()
         email = email.lower().strip()

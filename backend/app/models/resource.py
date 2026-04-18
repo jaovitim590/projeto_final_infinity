@@ -47,6 +47,7 @@ class Resource(db.Model):
         self.serial_number = serial_number
         self.location = location
         self.notes = notes
+        self.created_at= self.created_at
 
     def activate(self):
         self.status = ResourceStatus.ACTIVE
