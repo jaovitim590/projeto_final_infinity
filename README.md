@@ -105,8 +105,8 @@ JWT_SECRET_KEY=sua-chave-jwt
 | Login / Logout | ✅ | ✅ | ✅ |
 | Dashboard | ✅ | ✅ | ✅ |
 | Listar Recursos | ✅ | ✅ | ✅ |
-| Criar / Editar / Excluir Recurso | ✅ | ✅ | ✅ |
-| Alterar Status do Recurso | ✅ | ✅ | ✅ |
+| Criar / Editar / Excluir Recurso | ❌ | ✅ | ✅ |
+| Alterar Status do Recurso | ❌ | ✅ | ✅ |
 | Painel de Usuários | ❌ | ✅ | ✅ |
 
 ---

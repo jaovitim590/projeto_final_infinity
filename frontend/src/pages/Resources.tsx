@@ -31,6 +31,7 @@ import {
   Delete as DeleteIcon,
 } from '@mui/icons-material';
 import axiosInstance from '../lib/axios';
+import { getApiErrorMessage } from '../lib/getApiErrorMessage';
 import {
   createResourceSchema,
   updateResourceSchema,
@@ -77,7 +78,7 @@ export default function Resources() {
       const response = await axiosInstance.get<Resource[]>('/resources/');
       setResources(response.data);
     } catch (err: any) {
-      setApiError(err.response?.data?.message || 'Erro ao carregar recursos');
+      setApiError(getApiErrorMessage(err, 'Erro ao carregar recursos'));
     } finally {
       setIsLoading(false);
     }
@@ -149,7 +150,7 @@ export default function Resources() {
     fetchResources();
     handleCloseDialog();
   } catch (err: any) {
-    setApiError(err.response?.data?.message || 'Erro ao salvar recurso');
+    setApiError(getApiErrorMessage(err, 'Erro ao salvar recurso'));
   }
 };
 
@@ -160,7 +161,7 @@ export default function Resources() {
       await axiosInstance.delete(`/resources/${id}`);
       fetchResources();
     } catch (err: any) {
-      setApiError(err.response?.data?.message || 'Erro ao remover recurso');
+      setApiError(getApiErrorMessage(err, 'Erro ao remover recurso'));
     }
   };
 

@@ -8,6 +8,8 @@ import {
   CardContent,
   CircularProgress,
   Alert,
+  Button,
+  Divider,
 } from '@mui/material';
 import {
   Inventory as InventoryIcon,
@@ -15,8 +17,10 @@ import {
   CheckCircle as CheckCircleIcon,
   Build as BuildIcon,
   Cancel as CancelIcon,
+  Refresh as RefreshIcon,
 } from '@mui/icons-material';
 import axiosInstance from '../lib/axios';
+import { getApiErrorMessage } from '../lib/getApiErrorMessage';
 
 interface Resource {
   id: number;
@@ -43,6 +47,7 @@ export default function Dashboard() {
   });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
 
   useEffect(() => {
     fetchResources();
@@ -66,8 +71,9 @@ export default function Dashboard() {
         byCategory,
         byStatus,
       });
+      setLastUpdated(new Date().toISOString());
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao carregar dados do dashboard');
+      setError(getApiErrorMessage(err, 'Erro ao carregar dados do dashboard'));
     } finally {
       setIsLoading(false);
     }
@@ -91,6 +97,9 @@ export default function Dashboard() {
     inactive: <CancelIcon sx={{ fontSize: 40, color: 'error.main' }} />,
   };
 
+  const criticalStatuses = (stats.byStatus.inactive || 0) + (stats.byStatus.maintenance || 0);
+  const criticalPercentage = stats.total > 0 ? Math.round((criticalStatuses / stats.total) * 100) : 0;
+
   if (isLoading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh' }}>
@@ -108,6 +117,21 @@ export default function Dashboard() {
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Visão geral de segurança, recursos e atividades das Indústrias Wayne
         </Typography>
+        <Box sx={{ mt: 2, display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
+          <Button
+            variant="outlined"
+            startIcon={<RefreshIcon />}
+            onClick={fetchResources}
+            disabled={isLoading}
+          >
+            Atualizar dados
+          </Button>
+          {lastUpdated && (
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+              Última atualização: {new Date(lastUpdated).toLocaleString('pt-BR')}
+            </Typography>
+          )}
+        </Box>
       </Box>
 
       {error && (
@@ -164,7 +188,40 @@ export default function Dashboard() {
           </Card>
         </Grid>
 
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card>
+            <CardContent>
+              <Typography variant="subtitle2" sx={{ color: 'text.secondary', mb: 1 }}>
+                Recursos Críticos
+              </Typography>
+              <Typography variant="h4" sx={{ fontWeight: 700, color: criticalStatuses > 0 ? 'warning.main' : 'success.main' }}>
+                {criticalStatuses}
+              </Typography>
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                Em manutenção + inativos ({criticalPercentage}% do total)
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card>
+            <CardContent>
+              <Typography variant="subtitle2" sx={{ color: 'text.secondary', mb: 1 }}>
+                Recursos Operacionais
+              </Typography>
+              <Typography variant="h4" sx={{ fontWeight: 700, color: 'success.main' }}>
+                {stats.byStatus.active || 0}
+              </Typography>
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                Ativos e prontos para operação
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
         <Grid size={12}>
+          <Divider sx={{ my: 1 }} />
           <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
             Por Categoria
           </Typography>
@@ -192,6 +249,7 @@ export default function Dashboard() {
         </Grid>
 
         <Grid size={12}>
+          <Divider sx={{ my: 1 }} />
           <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
             Por Status
           </Typography>

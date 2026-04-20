@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import axiosInstance from '../lib/axios';
 import { registerSchema, type RegisterFormData } from '../schemas/auth';
+import { getApiErrorMessage } from '../lib/getApiErrorMessage';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -47,7 +48,7 @@ export default function Register() {
       await axiosInstance.post('/users/register', formData);
       navigate('/login');
     } catch (error: any) {
-      setApiError(error.response?.data?.message || 'Falha no registro. Tente novamente.');
+      setApiError(getApiErrorMessage(error, 'Falha no registro. Tente novamente.'));
     } finally {
       setIsLoading(false);
     }

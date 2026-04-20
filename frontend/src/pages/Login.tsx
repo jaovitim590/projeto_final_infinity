@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import axiosInstance from '../lib/axios';
 import { loginSchema, type LoginFormData } from '../schemas/auth';
+import { getApiErrorMessage } from '../lib/getApiErrorMessage';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -49,7 +50,7 @@ export default function Login() {
       await login(response.data.access_token);
       navigate('/dashboard');
     } catch (error: any) {
-      setApiError(error.response?.data?.message || 'Falha no login. Verifique suas credenciais.');
+      setApiError(getApiErrorMessage(error, 'Falha no login. Verifique suas credenciais.'));
     } finally {
       setIsLoading(false);
     }
