@@ -35,6 +35,7 @@ import {
 } from '@mui/icons-material';
 import axiosInstance from '../lib/axios';
 import { updateUserRoleSchema} from '../schemas/admin';
+import { getApiErrorMessage } from '../lib/getApiErrorMessage';
 
 interface User {
   id: string;
@@ -97,7 +98,7 @@ export default function Admin() {
       const response = await axiosInstance.get<User[]>('/admin/users');
       setUsers(response.data);
     } catch (err: any) {
-      setApiError(err.response?.data?.message || 'Erro ao carregar usuários');
+      setApiError(getApiErrorMessage(err, 'Erro ao carregar usuários'));
     } finally {
       setIsLoading(false);
     }
@@ -133,7 +134,7 @@ export default function Admin() {
       fetchUsers();
       handleCloseDialog();
     } catch (err: any) {
-      setApiError(err.response?.data?.message || 'Erro ao atualizar role do usuário');
+      setApiError(getApiErrorMessage(err, 'Erro ao atualizar role do usuário'));
     }
   };
 
@@ -144,7 +145,7 @@ export default function Admin() {
       await axiosInstance.delete(`/admin/users/${id}`);
       fetchUsers();
     } catch (err: any) {
-      setApiError(err.response?.data?.message || 'Erro ao remover usuário');
+      setApiError(getApiErrorMessage(err, 'Erro ao remover usuário'));
     }
   };
 

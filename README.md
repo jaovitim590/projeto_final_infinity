@@ -63,7 +63,19 @@ Crie um arquivo `.env` na pasta `backend/`:
 FLASK_ENV=development
 SECRET_KEY=sua-chave-secreta
 JWT_SECRET_KEY=sua-chave-jwt
+CORS_ORIGINS=http://localhost:5173
 ```
+
+> `CORS_ORIGINS` aceita múltiplas origens separadas por vírgula.  
+> Exemplo: `CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173`
+
+Crie também um arquivo `.env` na pasta `frontend/`:
+
+```env
+VITE_API_URL=http://127.0.0.1:5000
+```
+
+> Se não definir `VITE_API_URL`, o frontend usa `http://127.0.0.1:5000` como fallback.
 
 ---
 
@@ -105,8 +117,8 @@ JWT_SECRET_KEY=sua-chave-jwt
 | Login / Logout | ✅ | ✅ | ✅ |
 | Dashboard | ✅ | ✅ | ✅ |
 | Listar Recursos | ✅ | ✅ | ✅ |
-| Criar / Editar / Excluir Recurso | ✅ | ✅ | ✅ |
-| Alterar Status do Recurso | ✅ | ✅ | ✅ |
+| Criar / Editar / Excluir Recurso | ❌ | ✅ | ✅ |
+| Alterar Status do Recurso | ❌ | ✅ | ✅ |
 | Painel de Usuários | ❌ | ✅ | ✅ |
 
 ---
@@ -140,7 +152,7 @@ projeto_final_infinity/
 
 Base URL: `http://127.0.0.1:5000`
 
-Todos os endpoints (exceto `/auth/login`) exigem o header:
+Todos os endpoints (exceto `/users/login` e `/users/register`) exigem o header:
 ```
 Authorization: Bearer <access_token>
 ```
@@ -148,7 +160,9 @@ Authorization: Bearer <access_token>
 ### Autenticação
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| POST | `/auth/login` | Login — retorna JWT |
+| POST | `/users/register` | Registra usuário |
+| POST | `/users/login` | Login — retorna JWT |
+| GET | `/users/me` | Dados do usuário autenticado |
 
 ### Recursos
 | Método | Rota | Descrição |
@@ -165,7 +179,6 @@ Authorization: Bearer <access_token>
 ### Usuários
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| GET | `/users/me` | Dados do usuário logado |
 | GET | `/admin/users` | Lista usuários (manager+) |
 | DELETE | `/admin/users/<id>` | Remove usuário (manager+) |
 
@@ -197,6 +210,23 @@ flask run
 - ✅ Dashboard com estatísticas por categoria e status
 - ✅ Integração eficaz entre frontend e backend
 - ✅ Código organizado e documentado
+
+---
+
+## 🛠️ Ajustes de Portabilidade (Entrega)
+
+Para melhorar a chance de funcionar em diferentes computadores, este projeto recebeu os seguintes ajustes:
+
+1. **Frontend com URL da API por variável de ambiente**
+   - Arquivo: `frontend/src/lib/axios.ts`
+   - Usa `VITE_API_URL` e mantém fallback para ambiente local.
+
+2. **Backend com CORS configurável por variável de ambiente**
+   - Arquivo: `backend/app/__init__.py`
+   - Usa `CORS_ORIGINS` (uma ou várias origens separadas por vírgula).
+
+3. **README alinhado aos endpoints reais de autenticação**
+   - Correção da referência antiga de `/auth/login` para `/users/login`.
 
 ---
 

@@ -6,7 +6,13 @@ from flask_migrate import Migrate
 from app.seed.resourceSeed import seed_resources
 from app.seed.usersSeed import seed_users
 from config import config 
+from app.errors import ApiError
 import os
+
+
+def get_cors_origins():
+    origins = os.getenv("CORS_ORIGINS", "http://localhost:5173")
+    return [origin.strip() for origin in origins.split(",") if origin.strip()]
 
 def create_app():
     app = APIFlask(__name__)
@@ -21,7 +27,7 @@ def create_app():
 }
 
     CORS(app, 
-     origins=["http://localhost:5173"],
+     origins=get_cors_origins(),
      supports_credentials=True,
      allow_headers=["Content-Type", "Authorization"],
      methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"]
@@ -33,6 +39,7 @@ def create_app():
     Migrate(app, db) 
 
     register_blueprints(app)
+    register_error_handlers(app)
 
     with app.app_context():
         db.create_all()
@@ -49,3 +56,27 @@ def register_blueprints(app):
     app.register_blueprint(userBp)
     app.register_blueprint(resourceBp)
     app.register_blueprint(adminBp)
+
+
+def register_error_handlers(app):
+    @app.errorhandler(ApiError)
+    def handle_api_error(error):
+        payload = {
+            "error": {
+                "code": error.code,
+                "message": error.message,
+                "details": error.details,
+            }
+        }
+        return payload, error.status_code
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_error(error):
+        payload = {
+            "error": {
+                "code": "internal_error",
+                "message": "Erro interno do servidor",
+                "details": None,
+            }
+        }
+        return payload, 500

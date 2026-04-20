@@ -2,7 +2,9 @@ from flask import request
 from apiflask import APIBlueprint
 from flask_jwt_extended import jwt_required
 
-from app.services.resourceService import ResourceService, ResourceError
+from app.services.resourceService import ResourceService
+from app.decorators import roles_required
+from app.models.user import UserRole
 from app.schemas.resourceSchema import (
     ResourceCreateSchema,
     ResourceUpdateSchema,
@@ -16,6 +18,7 @@ bp = APIBlueprint("resources", __name__, url_prefix="/resources")
 @bp.post("/")
 @jwt_required()
 @bp.doc(security="BearerAuth")
+@roles_required(UserRole.MANAGER, UserRole.SECURITY_ADMIN)
 @bp.input(ResourceCreateSchema, arg_name="data")
 @bp.output(ResourceResponseSchema, status_code=201)
 def create(data):
@@ -51,6 +54,7 @@ def get_one(resource_id):
 @bp.patch("/<int:resource_id>")
 @jwt_required()
 @bp.doc(security="BearerAuth")
+@roles_required(UserRole.MANAGER, UserRole.SECURITY_ADMIN)
 @bp.input(ResourceUpdateSchema, arg_name="data")
 @bp.output(ResourceResponseSchema)
 def update(resource_id, data):
@@ -61,6 +65,7 @@ def update(resource_id, data):
 @bp.patch("/<int:resource_id>/status")
 @jwt_required()
 @bp.doc(security="BearerAuth")
+@roles_required(UserRole.MANAGER, UserRole.SECURITY_ADMIN)
 @bp.input(ResourceStatusSchema, arg_name="data")
 @bp.output(ResourceResponseSchema)
 def change_status(resource_id, data):
@@ -71,6 +76,7 @@ def change_status(resource_id, data):
 @bp.delete("/<int:resource_id>")
 @jwt_required()
 @bp.doc(security="BearerAuth")
+@roles_required(UserRole.MANAGER, UserRole.SECURITY_ADMIN)
 def delete(resource_id):
     ResourceService.delete(resource_id)
     return {"message": "Recurso removido com sucesso"}

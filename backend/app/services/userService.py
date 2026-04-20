@@ -1,7 +1,7 @@
 from app.models.user import User
 from app.repositories.userRepository import UserRepository
 from app.extensions import bcrypt
-from flask_jwt_extended import create_access_token
+from app.errors import ConflictError, NotFoundError, UnauthorizedError
 
 class UserService:
 
@@ -9,7 +9,7 @@ class UserService:
     def get_by_id(user_id: int):
         user = UserRepository.find_by_id(user_id)
         if not user:
-            raise Exception("Usuário não encontrado")
+            raise NotFoundError("Usuário não encontrado")
         return user
 
     @staticmethod
@@ -17,10 +17,10 @@ class UserService:
         username = username.strip()
         email = email.lower().strip()
         if UserRepository.find_by_email(email):
-            raise Exception("Email já existe")
+            raise ConflictError("Email já existe")
 
         if UserRepository.find_by_username(username):
-            raise Exception("Username já existe")
+            raise ConflictError("Username já existe")
 
         user = User(username=username, email=email)
         user.set_password(password, bcrypt)
@@ -32,9 +32,6 @@ class UserService:
         user = UserRepository.find_by_email(email)
 
         if not user or not user.check_password(password, bcrypt):
-            raise AuthError("Credenciais inválidas")
+            raise UnauthorizedError("Credenciais inválidas")
 
         return user
-    
-class AuthError(Exception):
-    pass
