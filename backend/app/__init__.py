@@ -6,6 +6,7 @@ from flask_migrate import Migrate
 from app.seed.resourceSeed import seed_resources
 from app.seed.usersSeed import seed_users
 from config import config 
+from app.errors import ApiError
 import os
 
 def create_app():
@@ -33,6 +34,7 @@ def create_app():
     Migrate(app, db) 
 
     register_blueprints(app)
+    register_error_handlers(app)
 
     with app.app_context():
         db.create_all()
@@ -49,3 +51,27 @@ def register_blueprints(app):
     app.register_blueprint(userBp)
     app.register_blueprint(resourceBp)
     app.register_blueprint(adminBp)
+
+
+def register_error_handlers(app):
+    @app.errorhandler(ApiError)
+    def handle_api_error(error):
+        payload = {
+            "error": {
+                "code": error.code,
+                "message": error.message,
+                "details": error.details,
+            }
+        }
+        return payload, error.status_code
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_error(error):
+        payload = {
+            "error": {
+                "code": "internal_error",
+                "message": "Erro interno do servidor",
+                "details": None,
+            }
+        }
+        return payload, 500

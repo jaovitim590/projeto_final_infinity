@@ -5,6 +5,7 @@ from flask_jwt_extended import jwt_required
 from app.decorators import roles_required
 from app.models.user import User, UserRole
 from app.repositories.userRepository import UserRepository
+from app.errors import ValidationError, NotFoundError
 
 bp = APIBlueprint("admin", __name__, url_prefix="/admin")
 
@@ -28,11 +29,11 @@ def change_user_role(user_id):
 
     valid_roles = [r.value for r in UserRole]
     if role_value not in valid_roles:
-        return {"error": f"Role inválida. Valores aceitos: {valid_roles}"}, 400
+        raise ValidationError(f"Role inválida. Valores aceitos: {valid_roles}")
 
     user = UserRepository.find_by_id(user_id)
     if not user:
-        return {"error": "Usuário não encontrado"}, 404
+        raise NotFoundError("Usuário não encontrado")
 
     user.role = UserRole(role_value)
     UserRepository.update(user)
@@ -46,6 +47,6 @@ def change_user_role(user_id):
 def delete_user(user_id):
     deleted = UserRepository.delete(user_id)
     if not deleted:
-        return {"error": "Usuário não encontrado"}, 404
+        raise NotFoundError("Usuário não encontrado")
 
     return {"message": "Usuário removido com sucesso"}

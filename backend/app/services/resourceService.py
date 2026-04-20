@@ -1,5 +1,6 @@
 from app.models.resource import Resource, ResourceCategory, ResourceStatus
 from app.repositories.resourceRepository import ResourceRepository
+from app.errors import ValidationError, NotFoundError, ConflictError
 
 class ResourceService:
 
@@ -8,15 +9,15 @@ class ResourceService:
         name = name.strip()
 
         if serial_number and ResourceRepository.find_by_serial_number(serial_number):
-            raise ResourceError("Número de série já cadastrado")
+            raise ConflictError("Número de série já cadastrado")
 
         if not name:
-            raise ResourceError("Nome do recurso é obrigatório")
+            raise ValidationError("Nome do recurso é obrigatório")
 
         try:
             category = ResourceCategory(category)
         except ValueError:
-            raise ResourceError(f"Categoria inválida: {category}")
+            raise ValidationError(f"Categoria inválida: {category}")
 
         resource = Resource(
             name=name,
@@ -34,7 +35,7 @@ class ResourceService:
         resource = ResourceRepository.find_by_id(resource_id)
 
         if not resource:
-            raise ResourceError("Recurso não encontrado")
+            raise NotFoundError("Recurso não encontrado")
 
         return resource
 
@@ -44,14 +45,14 @@ class ResourceService:
             try:
                 category = ResourceCategory(category)
             except ValueError:
-                raise ResourceError(f"Categoria inválida: {category}")
+                raise ValidationError(f"Categoria inválida: {category}")
             return ResourceRepository.find_by_category(category)
 
         if status:
             try:
                 status = ResourceStatus(status)
             except ValueError:
-                raise ResourceError(f"Status inválido: {status}")
+                raise ValidationError(f"Status inválido: {status}")
             return ResourceRepository.find_by_status(status)
 
         if responsible_id:
@@ -64,25 +65,25 @@ class ResourceService:
         resource = ResourceRepository.find_by_id(resource_id)
 
         if not resource:
-            raise ResourceError("Recurso não encontrado")
+            raise NotFoundError("Recurso não encontrado")
 
         if "name" in data:
             name = data["name"].strip()
             if not name:
-                raise ResourceError("Nome do recurso é obrigatório")
+                raise ValidationError("Nome do recurso é obrigatório")
             resource.name = name
 
         if "category" in data:
             try:
                 resource.category = ResourceCategory(data["category"])
             except ValueError:
-                raise ResourceError(f"Categoria inválida: {data['category']}")
+                raise ValidationError(f"Categoria inválida: {data['category']}")
 
         if "status" in data:
             try:
                 resource.status = ResourceStatus(data["status"])
             except ValueError:
-                raise ResourceError(f"Status inválido: {data['status']}")
+                raise ValidationError(f"Status inválido: {data['status']}")
 
         if "location" in data:
             resource.location = data["location"]
@@ -100,7 +101,7 @@ class ResourceService:
         deleted = ResourceRepository.delete(resource_id)
 
         if not deleted:
-            raise ResourceError("Recurso não encontrado")
+            raise NotFoundError("Recurso não encontrado")
 
         return True
 
@@ -116,10 +117,6 @@ class ResourceService:
             case "maintenance":
                 resource.send_to_maintenance()
             case _:
-                raise ResourceError(f"Status inválido: {new_status}")
+                raise ValidationError(f"Status inválido: {new_status}")
 
         return ResourceRepository.update(resource)
-
-
-class ResourceError(Exception):
-    pass
