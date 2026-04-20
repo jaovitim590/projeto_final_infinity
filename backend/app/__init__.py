@@ -9,6 +9,11 @@ from config import config
 from app.errors import ApiError
 import os
 
+
+def get_cors_origins():
+    origins = os.getenv("CORS_ORIGINS", "http://localhost:5173")
+    return [origin.strip() for origin in origins.split(",") if origin.strip()]
+
 def create_app():
     app = APIFlask(__name__)
     env = os.getenv("FLASK_ENV", "default")
@@ -22,7 +27,7 @@ def create_app():
 }
 
     CORS(app, 
-     origins=["http://localhost:5173"],
+     origins=get_cors_origins(),
      supports_credentials=True,
      allow_headers=["Content-Type", "Authorization"],
      methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"]
